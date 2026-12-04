@@ -940,6 +940,16 @@ try{initDiwan()}catch(e){document.title="ERR:"+e.message;}
 #tab-studio .sx-hit{border-top:1px dotted var(--line);padding:8px 0;line-height:2;font-family:'Amiri',serif;font-size:1.08rem}#tab-studio .sx-hit mark{background:#d4af3733;color:var(--gold2);border-radius:4px;padding:0 2px}
 #tab-studio .sx-go{padding:2px 10px;border-radius:10px;border:1px solid var(--gold);color:var(--gold);font-size:.8rem;margin-inline-start:6px}
 #tab-studio table.sx-t{width:100%;border-collapse:collapse;font-size:.85rem}#tab-studio .sx-t td,#tab-studio .sx-t th{padding:5px 4px;border-bottom:1px dotted var(--line);text-align:center}#tab-studio .sx-t tr[data-ch]{cursor:pointer}
+#tab-studio .sx-read{max-height:340px;overflow:auto;background:#0e1226;border:1px solid var(--line);border-radius:12px;padding:10px 14px;line-height:2;font-family:'Amiri',serif;font-size:1.12rem}
+#tab-studio .sx-read p{margin:0 0 .5em}
+#tab-studio .sx-read mark{background:#d4af3755;color:#fff;border-radius:4px}
+#tab-studio .sx-note{border-top:1px dotted var(--line);padding:8px 0;line-height:1.9}
+#tab-studio .sx-note q{color:var(--gold2);font-family:'Amiri',serif}
+#tab-studio .sx-cvg{display:flex;gap:10px;flex-wrap:wrap}
+#tab-studio .sx-cv{width:46%;min-width:140px;border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center;cursor:pointer}
+#tab-studio .sx-cv.on{border-color:var(--gold);box-shadow:0 0 0 2px #d4af3744}
+#tab-studio .sx-cv canvas{width:100%;height:auto;border-radius:8px;display:block}
+#tab-studio .sx-cv small{display:block;margin-top:4px}
 </style>
 <section id="tab-studio" class="tabpane hidden">
   <div class="card">
@@ -961,6 +971,8 @@ try{initDiwan()}catch(e){document.title="ERR:"+e.message;}
       <button class="sx-btn g" id="sxFrBtn">🔁 بحث واستبدال</button>
       <button class="sx-btn g" id="sxRlBtn">🕸️ خريطة العلاقات</button>
       <button class="sx-btn g" id="sxExBtn">📤 تصدير ونشر</button>
+      <button class="sx-btn g" id="sxCvBtn">🎨 قوالب الأغلفة</button>
+      <button class="sx-btn g" id="sxRdBtn">📕 وضع القارئ الأول</button>
       <button class="sx-btn g" id="sxCopy">📋 نسخ</button>
     </div>
     <div id="sxSp"></div>
@@ -974,6 +986,8 @@ try{initDiwan()}catch(e){document.title="ERR:"+e.message;}
     <div id="sxFr"></div>
     <div id="sxRl"></div>
     <div id="sxEx"></div>
+    <div id="sxCv"></div>
+    <div id="sxRd"></div>
     <div id="sxAn"></div>
     <div id="sxOut"></div>
   </div>
@@ -1467,13 +1481,7 @@ function exBook(text,title){const chs=splitChapters(text);let out=[];
  else{const pre=text.slice(0,chs[0].s).split(/\n+/).map(x=>x.trim()).filter(x=>x&&x!==title);if(pre.length)out.push({t:'تمهيد',ps:pre});
   chs.forEach(c=>{const ls=text.slice(c.s,c.e).split(/\n+/).map(x=>x.trim()).filter(Boolean);out.push({t:c.t,ps:ls.slice(1)})})}
  return out}
-function exCover(title,author){const cv=document.createElement('canvas');cv.width=600;cv.height=900;const g=cv.getContext('2d');
- const gr=g.createLinearGradient(0,0,0,900);gr.addColorStop(0,'#1b2147');gr.addColorStop(1,'#0b0e22');g.fillStyle=gr;g.fillRect(0,0,600,900);
- g.strokeStyle='#d4af37';g.lineWidth=4;g.strokeRect(28,28,544,844);g.lineWidth=1;g.strokeRect(40,40,520,820);
- g.direction='rtl';g.textAlign='center';g.fillStyle='#f3d97a';g.font='700 62px Amiri, serif';
- const words=title.split(/\s+/),lines=[];let cur='';words.forEach(w=>{const t=cur?cur+' '+w:w;if(g.measureText(t).width>470&&cur){lines.push(cur);cur=w}else cur=t});if(cur)lines.push(cur);
- const y0=380-(lines.length-1)*40;lines.slice(0,6).forEach((l,i)=>g.fillText(l,300,y0+i*80));
- g.fillStyle='#d9dcef';g.font='400 34px Amiri, serif';if(author)g.fillText(author,300,790);
+function exCover(title,author){const cv=document.createElement('canvas');cv.width=600;cv.height=900;cvPaint(cv.getContext('2d'),600,900,title,author,cvSel());
  const b=atob(cv.toDataURL('image/png').split(',')[1]);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return {u8:u,url:cv.toDataURL('image/png')}}
 const EXCSS='body{font-family:"Amiri","Traditional Arabic",serif;line-height:2;text-align:justify;margin:1em}h1,h2{text-align:center;color:#7a5a00}p{margin:0 0 .6em;text-indent:1.2em}';
 function exHtml(book,title,author,cover){
@@ -1513,6 +1521,96 @@ function renderEx(){const box=$('#sxEx'),text=$('#sxText').value,pr=(()=>{try{re
 let EXs={t:'',a:''};
 $('#sxExBtn').onclick=renderEx;
 
+
+/* ===== cover templates: drawn in the page, dark and gold, offline ===== */
+const CVS=[['night','ليل وذهب'],['arch','قوس'],['star','نجمة'],['band','شريط ذهبي'],['moon','هلال']];
+function cvSel(){try{return localStorage.getItem('sxCvSel_v1')||'night'}catch(e){return 'night'}}
+function cvTxt(){try{return JSON.parse(localStorage.getItem('sxCvTxt_v1')||'{}')}catch(e){return {}}}
+function cvLines(g,text,maxw){const w=String(text||'').split(/\s+/).filter(Boolean),out=[];let cur='';w.forEach(x=>{const t=cur?cur+' '+x:x;if(g.measureText(t).width>maxw&&cur){out.push(cur);cur=x}else cur=t});if(cur)out.push(cur);return out}
+function cvPaint(g,W,H,title,author,style){const k=W/600,X=v=>v*k,st=style||'night';
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#161c3d');bg.addColorStop(1,'#0a0d1f');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.direction='rtl';g.textAlign='center';g.textBaseline='alphabetic';
+ const G='#d4af37',G2='#f3d97a';
+ g.strokeStyle=G;g.lineWidth=X(3);g.strokeRect(X(26),X(26),W-X(52),H-X(52));g.lineWidth=X(1);g.strokeRect(X(38),X(38),W-X(76),H-X(76));
+ if(st==='arch'){g.beginPath();g.moveTo(X(96),X(690));g.lineTo(X(96),X(330));g.quadraticCurveTo(X(300),X(130),X(504),X(330));g.lineTo(X(504),X(690));g.strokeStyle=G2;g.lineWidth=X(2);g.stroke();
+  g.strokeStyle='#d4af3766';g.lineWidth=X(1);g.stroke();}
+ if(st==='star'){const cx=X(300),cy=X(180),r1=X(58),r2=X(24);g.beginPath();for(let i=0;i<16;i++){const r=i%2?r2:r1,a=Math.PI/8*i-Math.PI/2;const x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.strokeStyle=G2;g.lineWidth=X(2);g.stroke();}
+ if(st==='moon'){g.beginPath();g.arc(X(300),X(420),X(205),0,Math.PI*2);g.strokeStyle='#d4af3755';g.lineWidth=X(2);g.stroke();
+  g.beginPath();g.arc(X(300),X(420),X(178),0,Math.PI*2);g.strokeStyle='#d4af3722';g.lineWidth=X(1);g.stroke();}
+ let ty,fs,step,fill=G2;
+ if(st==='band'){fs=50;step=64;ty=430;
+  g.fillStyle=G;g.fillRect(X(56),X(ty)-X(step)*2-X(30),W-X(112),X(step)*4+X(60));fill='#14183a';}
+ else if(st==='arch'){fs=50;step=64;ty=420}
+ else if(st==='star'){fs=56;step=72;ty=430}
+ else if(st==='moon'){fs=54;step=70;ty=440}
+ else {fs=60;step=78;ty=410}
+ g.fillStyle=fill;g.font='700 '+X(fs)+'px Amiri, serif';
+ const lines=cvLines(g,title,X(440)).slice(0,6);
+ const y0=X(ty)-((lines.length-1)*X(step))/2;
+ lines.forEach((l,i)=>g.fillText(l,W/2,y0+i*X(step)));
+ if(st!=='band'){g.strokeStyle=G;g.lineWidth=X(1.5);g.beginPath();g.moveTo(X(210),X(700));g.lineTo(X(390),X(700));g.stroke();}
+ g.fillStyle='#eef0fb';g.font='400 '+X(34)+'px Amiri, serif';
+ if(author)g.fillText(author,W/2,X(775));
+ g.fillStyle='#d4af3799';g.font='400 '+X(20)+'px Amiri, serif';g.fillText('رواية',W/2,X(120));}
+function cvDraw(cv,W,H,t,a,style){cv.width=W;cv.height=H;cvPaint(cv.getContext('2d'),W,H,t,a,style);return cv}
+function renderCv(){const box=$('#sxCv'),pr=(()=>{try{return JSON.parse(localStorage.getItem('sxProj_v1')||'null')}catch(e){return null}})();
+ const tx=cvTxt(),t=tx.t||(pr&&pr.title)||'',a=tx.a||'';
+ let h='<div class="sx-card"><b>قوالب الأغلفة</b><small> · خمسة أغلفة مرسومة داخل الاستوديو بالليل والذهب. اكتب العنوان واسم المؤلف، اختر قالبًا، ثم نزّل الغلاف أو استخدمه في التصدير.</small>'
+  +'<input id="sxCvT" placeholder="عنوان الكتاب" value="'+esc(t)+'"><input id="sxCvA" placeholder="اسم المؤلف" value="'+esc(a)+'">'
+  +'<div class="sx-cvg" id="sxCvG"></div><div class="sx-row"><button class="sx-btn" id="sxCvDl">⬇️ تنزيل صورة الغلاف</button></div>'
+  +'<small id="sxCvMsg">الغلاف المختار يُستخدم تلقائيًا في صفحة HTML وفي كتاب EPUB.</small></div>';
+ box.innerHTML=h;
+ const draw=()=>{const T=$('#sxCvT').value.trim(),A=$('#sxCvA').value.trim();try{localStorage.setItem('sxCvTxt_v1',JSON.stringify({t:T,a:A}))}catch(e){}
+  const g=$('#sxCvG');g.innerHTML='';
+  CVS.forEach(([id,nm])=>{const d=document.createElement('div');d.className='sx-cv'+(id===cvSel()?' on':'');const c=document.createElement('canvas');cvDraw(c,300,450,T,A,id);d.appendChild(c);const s2=document.createElement('small');s2.textContent=nm;d.appendChild(s2);
+   d.onclick=()=>{try{localStorage.setItem('sxCvSel_v1',id)}catch(e){}draw();toast('اخترت غلاف: '+nm)};g.appendChild(d)})};
+ draw();
+ $('#sxCvT').oninput=draw;$('#sxCvA').oninput=draw;
+ $('#sxCvDl').onclick=()=>{const T=$('#sxCvT').value.trim();if(!T){toast('اكتب عنوان الكتاب');return}const c=cvDraw(document.createElement('canvas'),600,900,T,$('#sxCvA').value.trim(),cvSel());c.toBlob(b=>{exSave(b,'cover.png');$('#sxCvMsg').textContent='نُزّل الغلاف: 600×900 بكسل. إن لم يبدأ التنزيل في تطبيقك فاستخدم الاستوديو من متصفح الهاتف.'},'image/png')}}
+
+/* ===== first-reader mode: notes pinned to a passage, saved on the device ===== */
+const RDK='sxRead_v1';let RDSEL=null;
+function rdLoad(){try{return JSON.parse(localStorage.getItem(RDK)||'[]')}catch(e){return []}}
+function rdSave(n){try{localStorage.setItem(RDK,JSON.stringify(n));return true}catch(e){toast('ذاكرة الجهاز ممتلئة');return false}}
+function rdRange(p,start,len){const el=document.querySelector('#sxRdView [data-p="'+p+'"]');if(!el)return null;
+ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n,acc=0,sn=null,enn=null,so=0,eo=0;
+ while(n=w.nextNode()){const L=n.nodeValue.length;if(sn===null&&acc+L>=start){sn=n;so=start-acc}if(acc+L>=start+len){enn=n;eo=start+len-acc;break}acc+=L}
+ if(!sn||!enn)return null;const r=document.createRange();r.setStart(sn,so);r.setEnd(enn,eo);return r}
+function rdGoto(p,start,len){document.querySelectorAll('#sxRdView mark').forEach(m=>{const t=document.createTextNode(m.textContent);m.parentNode.replaceChild(t,m);m.parentNode.normalize()});
+ const r2=rdRange(p,start,len);if(!r2){toast('لم أجد موضع الملاحظة في النص الحالي');return}
+ const m=document.createElement('mark');
+ try{r2.surroundContents(m)}catch(e){m.appendChild(r2.extractContents());r2.insertNode(m)}
+ m.scrollIntoView({block:'center'});}
+function renderRd(){const box=$('#sxRd'),text=$('#sxText').value,ps=text.split(/\n+/).map(x=>x.trim()).filter(Boolean),ns=rdLoad();
+ let h='<div class="sx-card"><b>وضع القارئ الأول</b><small> · اقرأ هنا، ظلّل جملة، واكتب ملاحظتك عليها. الملاحظات تُحفظ في هذا الجهاز مع موضعها في النص، وتظهر كلها في قائمة واحدة. لا يوجد ذكاء اصطناعي يعلّق تلقائيًا.</small>';
+ if(!ps.length){h+='<small>الخانة فارغة. ألصق النص أولًا.</small></div>';box.innerHTML=h;return}
+ h+='<div class="sx-read" id="sxRdView">'+ps.map((p,i)=>'<p data-p="'+i+'">'+esc(p)+'</p>').join('')+'</div>'
+  +'<div id="sxRdBox" style="margin-top:8px"></div>'
+  +'<div class="sx-row"><button class="sx-btn g" id="sxRdCopy">📋 نسخ الملاحظات</button><small style="align-self:center">'+nf(ns.length)+' ملاحظة محفوظة</small></div>'
+  +'<div id="sxRdList">'+ns.map((n,i)=>'<div class="sx-note"><q>'+esc(n.quote)+'</q><div>'+esc(n.note)+'</div><div><small>'+esc(n.when||'')+'</small> <button class="sx-go" data-rdgo="'+i+'">اذهب</button> <button class="sx-go" data-rddel="'+i+'">حذف</button></div></div>').join('')+'</div>';
+ h+='</div>';box.innerHTML=h;
+ const view=$('#sxRdView');
+ const pick=()=>{const s=getSelection();if(!s||!s.rangeCount||s.isCollapsed)return;
+  const r=s.getRangeAt(0);let el=r.startContainer.nodeType===3?r.startContainer.parentElement:r.startContainer;const p=el&&el.closest?el.closest('[data-p]'):null;if(!p)return;
+  const pre=document.createRange();pre.selectNodeContents(p);pre.setEnd(r.startContainer,r.startOffset);
+  const start=pre.toString().length,q=r.toString();if(!q.trim())return;RDSEL={p:+p.dataset.p,start,len:q.length,quote:q.trim()};composer()};
+ const composer=()=>{const b=$('#sxRdBox');if(!RDSEL){b.innerHTML='';return}
+  b.innerHTML='<div class="sx-card" style="margin:6px 0"><q style="color:var(--gold2);font-family:Amiri,serif">'+esc(RDSEL.quote.slice(0,160))+'</q>'
+   +'<textarea id="sxRdNote" class="sx-ta" style="min-height:70px" placeholder="ملاحظتك على هذه الجملة…"></textarea>'
+   +'<div class="sx-row"><button class="sx-btn" id="sxRdAdd">حفظ الملاحظة</button><button class="sx-btn g" id="sxRdCan">إلغاء</button></div></div>';
+  $('#sxRdCan').onclick=()=>{RDSEL=null;composer()};
+  $('#sxRdAdd').onclick=()=>{const v=$('#sxRdNote').value.trim();if(!v){toast('اكتب الملاحظة أولًا');return}
+   const arr=rdLoad();arr.push({p:RDSEL.p,start:RDSEL.start,len:RDSEL.len,quote:RDSEL.quote,note:v,when:new Date().toLocaleString('ar-EG')});
+   if(rdSave(arr)){RDSEL=null;renderRd();toast('حُفظت الملاحظة')}}};
+ view.addEventListener('mouseup',()=>setTimeout(pick,10));view.addEventListener('touchend',()=>setTimeout(pick,10));
+ box.querySelectorAll('[data-rdgo]').forEach(b=>b.onclick=()=>{const n=rdLoad()[+b.dataset.rdgo];if(n)rdGoto(n.p,n.start,n.len)});
+ box.querySelectorAll('[data-rddel]').forEach(b=>b.onclick=()=>{const arr=rdLoad();arr.splice(+b.dataset.rddel,1);rdSave(arr);renderRd()});
+ $('#sxRdCopy').onclick=()=>{const arr=rdLoad();if(!arr.length){toast('لا ملاحظات');return}
+  const t=arr.map((n,i)=>(i+1)+'. «'+n.quote+'»\n   '+n.note).join('\n\n');
+  try{navigator.clipboard.writeText(t)}catch(e){}toast('نُسخت '+arr.length+' ملاحظة')}}
+$('#sxRdBtn').onclick=renderRd;
+$('#sxCvBtn').onclick=renderCv;
+
 $('#sxRun').onclick=run;
 $('#sxUndo').onclick=()=>{if(prev.length){$('#sxText').value=prev.pop();run()}};
 $('#sxCopy').onclick=()=>{const t=$('#sxText').value;try{navigator.clipboard.writeText(t)}catch(e){const a=$('#sxText');a.select();document.execCommand('copy')}toast('تم النسخ')};
@@ -1520,7 +1618,7 @@ $('#sxQ').addEventListener('input',e=>dict(e.target.value));
 $('#sxInfo').textContent='الاستوديو · '+Object.keys(DICT).length.toLocaleString('ar-EG')+' مدخلًا في القاموس · مرجع الذوق: رواياتك الإحدى عشرة ('+IDX.n.words.toLocaleString('ar-EG')+' كلمة) · الترخيص: CC BY-SA لبيانات القاموس (ويكاموس، ووردنت العربي).';
 {const st=document.querySelector('#tab-settings'),lc=document.querySelector('#sxLic');if(st&&lc){const c=lc.cloneNode(true);c.id='sxLic2';st.appendChild(c)}}
 /* one panel at a time: opening a tool clears the others */
-{const PN=[['sxAnBtn','sxAn'],['sxSpBtn','sxSp'],['sxChBtn','sxCh'],['sxLxBtn','sxLx'],['sxPpBtn','sxPp'],['sxEvBtn','sxEv'],['sxNmBtn','sxNm'],['sxQlBtn','sxQl'],['sxWzBtn','sxWz'],['sxFrBtn','sxFr'],['sxRlBtn','sxRl'],['sxExBtn','sxEx']];
+{const PN=[['sxAnBtn','sxAn'],['sxSpBtn','sxSp'],['sxChBtn','sxCh'],['sxLxBtn','sxLx'],['sxPpBtn','sxPp'],['sxEvBtn','sxEv'],['sxNmBtn','sxNm'],['sxQlBtn','sxQl'],['sxWzBtn','sxWz'],['sxFrBtn','sxFr'],['sxRlBtn','sxRl'],['sxExBtn','sxEx'],['sxCvBtn','sxCv'],['sxRdBtn','sxRd']];
  PN.forEach(([b,p])=>{const bt=$('#'+b),f=bt.onclick;bt.onclick=function(e){PN.forEach(([b2,p2])=>{if(p2!==p)$('#'+p2).innerHTML=''});$('#sxOut').innerHTML='';return f.call(this,e)}});
  $('#sxRun').addEventListener('click',()=>PN.forEach(([b2,p2])=>$('#'+p2).innerHTML=''))}
 // nav tab
