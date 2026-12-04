@@ -958,6 +958,9 @@ try{initDiwan()}catch(e){document.title="ERR:"+e.message;}
       <button class="sx-btn g" id="sxNmBtn">👥 بنك الأسماء</button>
       <button class="sx-btn g" id="sxQlBtn">💬 بدائل «قال»</button>
       <button class="sx-btn g" id="sxWzBtn">🌱 ابدأ رواية</button>
+      <button class="sx-btn g" id="sxFrBtn">🔁 بحث واستبدال</button>
+      <button class="sx-btn g" id="sxRlBtn">🕸️ خريطة العلاقات</button>
+      <button class="sx-btn g" id="sxExBtn">📤 تصدير ونشر</button>
       <button class="sx-btn g" id="sxCopy">📋 نسخ</button>
     </div>
     <div id="sxSp"></div>
@@ -968,6 +971,9 @@ try{initDiwan()}catch(e){document.title="ERR:"+e.message;}
     <div id="sxNm"></div>
     <div id="sxQl"></div>
     <div id="sxWz"></div>
+    <div id="sxFr"></div>
+    <div id="sxRl"></div>
+    <div id="sxEx"></div>
     <div id="sxAn"></div>
     <div id="sxOut"></div>
   </div>
@@ -1382,10 +1388,130 @@ function renderWz(){const box=$('#sxWz'),d=WZS.d,st=WZS.step,sv=wzSaved();
   renderWz();box.insertAdjacentHTML('afterbegin','<div class="sx-card"><b>تم.</b><div><small>حُفظ ملف الرواية. '+nf(added)+' ملف شخصية جديد. '+(filled?'وُضع العنوان وبداية الفصل الأول في الخانة.':'لم أغيّر الخانة.')+'</small></div></div>');if(filled)ta.focus()}}
 $('#sxWzBtn').onclick=()=>{WZS.step=0;renderWz()};
 
-/* one panel at a time: opening a tool clears the others */
-{const PN=[['sxAnBtn','sxAn'],['sxSpBtn','sxSp'],['sxChBtn','sxCh'],['sxLxBtn','sxLx'],['sxPpBtn','sxPp'],['sxEvBtn','sxEv'],['sxNmBtn','sxNm'],['sxQlBtn','sxQl'],['sxWzBtn','sxWz']];
- PN.forEach(([b,p])=>{const bt=$('#'+b),f=bt.onclick;bt.onclick=function(e){PN.forEach(([b2,p2])=>{if(p2!==p)$('#'+p2).innerHTML=''});$('#sxOut').innerHTML='';return f.call(this,e)}});
- $('#sxRun').addEventListener('click',()=>PN.forEach(([b2,p2])=>$('#'+p2).innerHTML=''))}
+
+
+/* ===== smart find and replace across all chapters; every change shown first ===== */
+const FRC={'ا':'[\u0627\u0623\u0625\u0622\u0671]','أ':'[\u0627\u0623\u0625\u0622\u0671]','إ':'[\u0627\u0623\u0625\u0622\u0671]','آ':'[\u0627\u0623\u0625\u0622\u0671]','ٱ':'[\u0627\u0623\u0625\u0622\u0671]','ي':'[\u064A\u0649]','ى':'[\u064A\u0649]'};
+let FRs={f:'',r:'',whole:true,pref:true,uni:true,tab:false};
+function frRe(f,o){const parts=[...f.replace(D,'')].map(c=>c===' '?'\\s+':((o.uni&&FRC[c])||(o.tab&&(c==='ة'||c==='ه')?'[\u0629\u0647]':reEsc(c)))+'[\u064B-\u065F\u0670\u0640]*');
+ let core=parts.join('');if(o.whole)return new RegExp('(?<![\u0621-\u064A])('+(o.pref?'[\u0648\u0641\u0628\u0644\u0643]{0,2}':'')+')('+core+')(?![\u0621-\u064A])','g');
+ return new RegExp('()('+core+')','g')}
+function frHits(text,o){if(!o.f.trim())return[];const re=frRe(o.f,o),out=[];let m;while((m=re.exec(text))){if(!m[2].length){re.lastIndex++;continue}out.push({s:m.index+m[1].length,e:m.index+m[0].length})}return out}
+function renderFr(){const box=$('#sxFr'),text=$('#sxText').value,o=FRs;
+ const chs=text.trim()?splitChapters(text):null;const hits=text.trim()?frHits(text,o):[];
+ let h='<div class="sx-card"><b>بحث واستبدال ذكي</b><small> · يبحث في الفصول كلها. يتجاهل التشكيل ويوحّد أشكال الألف والياء، فيجد «ارض» و«أرض» معًا. لا يغيّر شيئًا قبل أن تراه وتضغط «اعتمد».</small>'
+  +'<input id="sxFrF" placeholder="ابحث عن" value="'+esc(o.f)+'"><input id="sxFrR" placeholder="استبدل بـ" value="'+esc(o.r)+'">'
+  +'<div style="margin:6px 0">'+[['whole','كلمة كاملة'],['pref','مع البوادئ و ف ب ل ك (تُحفظ)'],['uni','توحيد الألف والياء'],['tab','ة = ه']].map(c=>'<label style="display:inline-block;margin:0 0 4px 12px"><input type="checkbox" data-fro="'+c[0]+'"'+(o[c[0]]?' checked':'')+'> '+c[1]+'</label>').join('')+'</div>';
+ if(!o.f.trim())h+='<small>اكتب ما تبحث عنه.</small>';
+ else if(!text.trim())h+='<small>الخانة فارغة.</small>';
+ else{h+='<div class="sx-num" style="margin:6px 0"><div class="sx-n"><b>'+nf(hits.length)+'</b><small>موضع</small></div>'+(chs?'<div class="sx-n"><b>'+nf(new Set(hits.map(x=>chs.findIndex(c=>x.s>=c.s&&x.s<c.e))).size)+'</b><small>فصل</small></div>':'')+'</div>';
+  if(chs&&hits.length){const per=chs.map(c=>hits.filter(x=>x.s>=c.s&&x.s<c.e).length);h+='<table class="sx-t"><tr><th>الفصل</th><th>مرات</th></tr>'+chs.map((c,i)=>per[i]?'<tr><td>'+esc(c.t.slice(0,28))+'</td><td>'+nf(per[i])+'</td></tr>':'').join('')+'</table>'}
+  if(hits.length&&o.r!==undefined)h+='<div style="margin:6px 0"><button class="sx-btn" id="sxFrAll">استبدل الكل ('+nf(hits.length)+') بعد المعاينة</button></div>';
+  hits.slice(0,40).forEach((x,i)=>{const a=Math.max(0,x.s-35),b=Math.min(text.length,x.e+35);h+='<div class="sx-hit">… '+hl(text.slice(a,b),[[x.s,x.e]],a)+' …<br><button class="sx-btn" data-frap="'+i+'">اعتمد هذا</button><button class="sx-go" data-j="'+x.s+','+x.e+'">اذهب</button></div>'});
+  if(hits.length>40)h+='<small>يظهر أول ٤٠ موضعًا من '+nf(hits.length)+'. «استبدل الكل» يعرض لك العيّنة قبل التنفيذ.</small>'}
+ h+='</div>';box.innerHTML=h;bind(box);
+ const rd=()=>{FRs.f=$('#sxFrF').value;FRs.r=$('#sxFrR').value};
+ const fi=$('#sxFrF'),ri=$('#sxFrR');fi.oninput=()=>{rd();renderFr();const q=$('#sxFrF');q.focus();q.setSelectionRange(q.value.length,q.value.length)};ri.oninput=rd;
+ box.querySelectorAll('[data-fro]').forEach(c=>c.onchange=()=>{rd();FRs[c.dataset.fro]=c.checked;renderFr()});
+ box.querySelectorAll('[data-frap]').forEach(b=>b.onclick=()=>{rd();const x=hits[+b.dataset.frap];apply(text.slice(x.s,x.e),FRs.r,x.s)});
+ const al=box.querySelector('#sxFrAll');if(al)al.onclick=()=>{rd();const alt=FRs.r,cur=$('#sxText').value,hs=frHits(cur,FRs);if(!hs.length)return;
+  const sents=[];hs.forEach(x=>{let a=x.s;while(a>0&&!/[.!؟?\n]/.test(cur[a-1]))a--;let b=x.e;while(b<cur.length&&!/[.!؟?\n]/.test(cur[b]))b++;const l=sents[sents.length-1];if(l&&l.a===a)l.h.push(x);else sents.push({a,b,h:[x]})});
+  const lines=sents.slice(0,6).map(S=>{let be='',af='',p=S.a;S.h.forEach(x=>{const L=cur.slice(p,x.s);be+=esc(L)+'<del>'+esc(cur.slice(x.s,x.e))+'</del>';af+=esc(L)+'<ins>'+esc(alt)+'</ins>';p=x.e});const R=esc(cur.slice(p,S.b));return [be+R,af+R]});
+  modal('<b>'+nf(hs.length)+' موضعًا في '+nf(sents.length)+' جملة. هذه أول '+nf(lines.length)+' جمل:</b><br>'+lines.map(l=>l[0]).join('<br>'),lines.map(l=>l[1]).join('<br>')+(sents.length>6?'<br><small>…وبقية المواضع بالطريقة نفسها. يمكنك التراجع بزر «تراجع».</small>':''),()=>{
+   const t=$('#sxText');prev.push(t.value);let v=t.value;for(let i=hs.length-1;i>=0;i--)v=v.slice(0,hs[i].s)+alt+v.slice(hs[i].e);t.value=v;run();renderFr()})}}
+$('#sxFrBtn').onclick=renderFr;
+
+/* ===== relationship map: characters from your files; lines from co-occurrence in a paragraph + labels you write ===== */
+const RLK='sxRel_v1';
+function rlLoad(){try{return JSON.parse(localStorage.getItem(RLK)||'[]')}catch(e){return[]}}
+function rlSave(a){try{localStorage.setItem(RLK,JSON.stringify(a));return true}catch(e){toast('تعذّر الحفظ');return false}}
+function renderRl(){const box=$('#sxRl'),text=$('#sxText').value,cs=chLoad(),rel=rlLoad();
+ let h='<div class="sx-card"><b>خريطة العلاقات</b><small> · الشخصيات من «الشخصيات». الخط الرمادي: ظهرا معًا في فقرة واحدة (سُمكه بعدد المرات، ويُرسم ما ظهر مرتين فأكثر). الخط الذهبي: علاقة كتبتها أنت. الاستوديو لا يستنتج نوع العلاقة من النص.</small>';
+ if(cs.length<2){h+='<div style="margin-top:6px"><small>أضف شخصيتين على الأقل في «👤 الشخصيات».</small></div></div>';box.innerHTML=h;return}
+ const names=cs.map(c=>[c.name].concat((c.al||'').split(/[,،]/)).filter(x=>x.trim()));
+ const paras=text.split(/\n+/);const pc=Array(cs.length*cs.length).fill(0);
+ if(text.trim()&&text.length<800000){paras.forEach(pg=>{const pres=names.map(n=>chFind(pg,n).length>0);for(let i=0;i<cs.length;i++)if(pres[i])for(let j=i+1;j<cs.length;j++)if(pres[j])pc[i*cs.length+j]++})}
+ const N=cs.length,W=340,H=340,R=130,cx=W/2,cy=H/2;const pos=cs.map((c,i)=>{const a=2*Math.PI*i/N-Math.PI/2;return [cx+R*Math.cos(a),cy+R*Math.sin(a)]});
+ let svg='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:420px;display:block;margin:auto">';
+ const mx=Math.max(1,...pc);
+ for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const c=pc[i*N+j];if(c>=2)svg+='<line x1="'+pos[i][0]+'" y1="'+pos[i][1]+'" x2="'+pos[j][0]+'" y2="'+pos[j][1]+'" stroke="#8a8fa8" stroke-opacity=".7" stroke-width="'+(1+4*c/mx)+'"/>'}
+ rel.forEach(r=>{const i=cs.findIndex(c=>c.name===r.a),j=cs.findIndex(c=>c.name===r.b);if(i<0||j<0)return;svg+='<line x1="'+pos[i][0]+'" y1="'+pos[i][1]+'" x2="'+pos[j][0]+'" y2="'+pos[j][1]+'" stroke="#d4af37" stroke-width="2"/><text x="'+(pos[i][0]+pos[j][0])/2+'" y="'+((pos[i][1]+pos[j][1])/2-3)+'" fill="#f3d97a" font-size="11" text-anchor="middle">'+esc(r.l)+'</text>'});
+ pos.forEach((p,i)=>{svg+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#d4af37"/><text x="'+p[0]+'" y="'+(p[1]+(p[1]<cy?-10:18))+'" fill="#fff" font-size="13" text-anchor="middle">'+esc(cs[i].name)+'</text>'});
+ svg+='</svg>';h+=svg;
+ const pairs=[];for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(pc[i*N+j])pairs.push([cs[i].name,cs[j].name,pc[i*N+j]]);pairs.sort((a,b)=>b[2]-a[2]);
+ h+='<div style="margin-top:8px"><b>ظهروا معًا</b>'+(pairs.length?'<table class="sx-t"><tr><th>الشخصيتان</th><th>فقرات</th></tr>'+pairs.slice(0,15).map(x=>'<tr><td>'+esc(x[0])+' · '+esc(x[1])+'</td><td>'+nf(x[2])+'</td></tr>').join('')+'</table>':'<div><small>'+(text.trim()?'لا أحد ظهر مع أحد في فقرة واحدة.':'ألصق النص في الخانة ليُحسب.')+'</small></div>')+'</div>';
+ const opt=cs.map(c=>'<option>'+esc(c.name)+'</option>').join('');
+ h+='<div style="margin-top:8px"><b>علاقاتك</b>'+rel.map((r,i)=>'<div class="sx-hit">'+esc(r.a)+' ← '+esc(r.l)+' → '+esc(r.b)+' <button class="sx-go" data-rldel="'+i+'">حذف</button></div>').join('')
+  +'<div class="sx-row"><select id="sxRlA" style="flex:1;padding:8px">'+opt+'</select><input id="sxRlL" placeholder="العلاقة (أخ، عدو…)" style="flex:1"><select id="sxRlB" style="flex:1;padding:8px">'+opt+'</select></div><button class="sx-btn" id="sxRlAdd">＋ أضف العلاقة</button></div></div>';
+ box.innerHTML=h;
+ $('#sxRlAdd').onclick=()=>{const a=$('#sxRlA').value,b=$('#sxRlB').value,l=$('#sxRlL').value.trim();if(!l||a===b){toast('اختر شخصيتين مختلفتين واكتب العلاقة');return}const r=rlLoad();r.push({a,b,l});if(rlSave(r))renderRl()};
+ box.querySelectorAll('[data-rldel]').forEach(b=>b.onclick=()=>{const r=rlLoad();r.splice(+b.dataset.rldel,1);rlSave(r);renderRl()})}
+$('#sxRlBtn').onclick=renderRl;
+
+/* ===== export: ready-to-publish web page and EPUB, built in the page; offline ===== */
+const U8=s=>new TextEncoder().encode(s);
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files){const parts=[],cd=[];let off=0;const d16=v=>[v&255,v>>8&255],d32=v=>[v&255,v>>8&255,v>>16&255,v>>24&255];
+ files.forEach(f=>{const nm=U8(f.name),c=crc32(f.data);
+  const lh=new Uint8Array([0x50,0x4b,3,4,...d16(20),...d16(0x0800),...d16(0),...d16(0),...d16(0x21),...d32(c),...d32(f.data.length),...d32(f.data.length),...d16(nm.length),...d16(0)]);
+  parts.push(lh,nm,f.data);
+  cd.push(new Uint8Array([0x50,0x4b,1,2,...d16(20),...d16(20),...d16(0x0800),...d16(0),...d16(0),...d16(0x21),...d32(c),...d32(f.data.length),...d32(f.data.length),...d16(nm.length),...d16(0),...d16(0),...d16(0),...d16(0),...d32(0),...d32(off)]),nm);
+  off+=lh.length+nm.length+f.data.length});
+ let cs=0;cd.forEach(x=>cs+=x.length);
+ const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...d16(files.length),...d16(files.length),...d32(cs),...d32(off),0,0]);
+ return new Blob([...parts,...cd,end],{type:'application/epub+zip'})}
+const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function exBook(text,title){const chs=splitChapters(text);let out=[];
+ if(!chs){out=[{t:title,ps:text.split(/\n+/).map(x=>x.trim()).filter(Boolean)}]}
+ else{const pre=text.slice(0,chs[0].s).split(/\n+/).map(x=>x.trim()).filter(x=>x&&x!==title);if(pre.length)out.push({t:'تمهيد',ps:pre});
+  chs.forEach(c=>{const ls=text.slice(c.s,c.e).split(/\n+/).map(x=>x.trim()).filter(Boolean);out.push({t:c.t,ps:ls.slice(1)})})}
+ return out}
+function exCover(title,author){const cv=document.createElement('canvas');cv.width=600;cv.height=900;const g=cv.getContext('2d');
+ const gr=g.createLinearGradient(0,0,0,900);gr.addColorStop(0,'#1b2147');gr.addColorStop(1,'#0b0e22');g.fillStyle=gr;g.fillRect(0,0,600,900);
+ g.strokeStyle='#d4af37';g.lineWidth=4;g.strokeRect(28,28,544,844);g.lineWidth=1;g.strokeRect(40,40,520,820);
+ g.direction='rtl';g.textAlign='center';g.fillStyle='#f3d97a';g.font='700 62px Amiri, serif';
+ const words=title.split(/\s+/),lines=[];let cur='';words.forEach(w=>{const t=cur?cur+' '+w:w;if(g.measureText(t).width>470&&cur){lines.push(cur);cur=w}else cur=t});if(cur)lines.push(cur);
+ const y0=380-(lines.length-1)*40;lines.slice(0,6).forEach((l,i)=>g.fillText(l,300,y0+i*80));
+ g.fillStyle='#d9dcef';g.font='400 34px Amiri, serif';if(author)g.fillText(author,300,790);
+ const b=atob(cv.toDataURL('image/png').split(',')[1]);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return {u8:u,url:cv.toDataURL('image/png')}}
+const EXCSS='body{font-family:"Amiri","Traditional Arabic",serif;line-height:2;text-align:justify;margin:1em}h1,h2{text-align:center;color:#7a5a00}p{margin:0 0 .6em;text-indent:1.2em}';
+function exHtml(book,title,author,cover){
+ const toc=book.map((c,i)=>'<li><a href="#c'+i+'">'+xe(c.t)+'</a></li>').join('');
+ const body=book.map((c,i)=>'<section id="c'+i+'"><h2>'+xe(c.t)+'</h2>'+c.ps.map(p=>'<p>'+xe(p)+'</p>').join('')+'</section>').join('');
+ return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+xe(title)+'</title><style>'+EXCSS+'body{max-width:720px;margin:auto;padding:1em}.cv{text-align:center}.cv img{max-width:320px;width:80%}nav li{margin:.3em 0}section{page-break-before:always;margin-top:3em}</style></head><body><div class="cv"><img src="'+cover.url+'" alt="'+xe(title)+'"></div><h1>'+xe(title)+'</h1>'+(author?'<p style="text-align:center;text-indent:0">'+xe(author)+'</p>':'')+'<nav><h2>الفهرس</h2><ol>'+toc+'</ol></nav>'+body+'</body></html>'}
+function exEpub(book,title,author,cover){const id='urn:uuid:'+([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+ const X='<?xml version="1.0" encoding="utf-8"?>\n',F=[];const add=(n,s)=>F.push({name:n,data:typeof s==='string'?U8(s):s});
+ add('mimetype','application/epub+zip');
+ add('META-INF/container.xml',X+'<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
+ const xh=(t,b)=>X+'<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="ar" lang="ar" dir="rtl"><head><meta charset="utf-8"/><title>'+xe(t)+'</title><link rel="stylesheet" type="text/css" href="style.css"/></head><body>'+b+'</body></html>';
+ add('OEBPS/style.css',EXCSS);add('OEBPS/cover.png',cover.u8);
+ add('OEBPS/cover.xhtml',xh(title,'<div style="text-align:center"><img src="cover.png" alt="'+xe(title)+'" style="max-width:100%"/></div>'));
+ book.forEach((c,i)=>add('OEBPS/c'+i+'.xhtml',xh(c.t,'<h2>'+xe(c.t)+'</h2>'+c.ps.map(p=>'<p>'+xe(p)+'</p>').join(''))));
+ add('OEBPS/nav.xhtml',xh('الفهرس','<nav epub:type="toc" id="toc"><h1>الفهرس</h1><ol>'+book.map((c,i)=>'<li><a href="c'+i+'.xhtml">'+xe(c.t)+'</a></li>').join('')+'</ol></nav>'));
+ add('OEBPS/toc.ncx',X+'<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head><meta name="dtb:uid" content="'+id+'"/></head><docTitle><text>'+xe(title)+'</text></docTitle><navMap>'+book.map((c,i)=>'<navPoint id="n'+i+'" playOrder="'+(i+1)+'"><navLabel><text>'+xe(c.t)+'</text></navLabel><content src="c'+i+'.xhtml"/></navPoint>').join('')+'</navMap></ncx>');
+ add('OEBPS/content.opf',X+'<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bid" xml:lang="ar"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bid">'+id+'</dc:identifier><dc:title>'+xe(title)+'</dc:title><dc:language>ar</dc:language>'+(author?'<dc:creator>'+xe(author)+'</dc:creator>':'')+'<meta property="dcterms:modified">'+new Date().toISOString().replace(/\.\d+Z$/,'Z')+'</meta><meta name="cover" content="cover-img"/></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="css" href="style.css" media-type="text/css"/><item id="cover-img" href="cover.png" media-type="image/png" properties="cover-image"/><item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>'+book.map((c,i)=>'<item id="c'+i+'" href="c'+i+'.xhtml" media-type="application/xhtml+xml"/>').join('')+'</manifest><spine toc="ncx" page-progression-direction="rtl"><itemref idref="cover"/>'+book.map((c,i)=>'<itemref idref="c'+i+'"/>').join('')+'</spine></package>');
+ return zipStore(F)}
+function exSave(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove()},1000);return a.href}
+function exUse(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||'').length}}catch(e){}return n*2}
+function renderEx(){const box=$('#sxEx'),text=$('#sxText').value,pr=(()=>{try{return JSON.parse(localStorage.getItem('sxProj_v1')||'null')}catch(e){return null}})();
+ const st=EXs;const used=exUse();
+ let h='<div class="sx-card"><b>تصدير ونشر</b><small> · يبني ملفًا جاهزًا من النص الموجود في الخانة: غلاف مرسوم من العنوان، وفهرس تلقائي من عناوين الفصول («الفصل …»)، ثم ينزّل الملف. بلا إنترنت. نصك لا يتغير.</small>'
+  +'<input id="sxExT" placeholder="عنوان الكتاب" value="'+esc(st.t||(pr&&pr.title)||'')+'"><input id="sxExA" placeholder="اسم المؤلف" value="'+esc(st.a||'')+'">';
+ if(!text.trim())h+='<small>الخانة فارغة.</small>';
+ else{const chs=splitChapters(text);const w=(text.match(/\S+/g)||[]).length;
+  h+='<div class="sx-num" style="margin:6px 0"><div class="sx-n"><b>'+nf(chs?chs.length:1)+'</b><small>'+(chs?'فصل في الفهرس':'قسم واحد (لا عناوين فصول)')+'</small></div><div class="sx-n"><b>'+nf(w)+'</b><small>كلمة</small></div></div>'
+   +'<button class="sx-btn" id="sxExH">📄 صفحة ويب (HTML)</button><button class="sx-btn" id="sxExE">📚 كتاب EPUB</button>'
+   +'<div id="sxExMsg" style="margin-top:6px"></div>'+(chs?'':'<div><small>لن يُبنى فهرس حقيقي: ضع قبل كل فصل سطرًا مثل «الفصل الأول».</small></div>')}
+ h+='<div style="margin-top:8px"><small>مساحة ما حفظته في هذا التطبيق (شخصيات، معجم، أحداث…): نحو '+nf(Math.round(used/1024))+' ك.ب من حدّ تقريبي ٥٠٠٠ ك.ب. النص الذي في الخانة لا يُحفظ هنا.</small></div></div>';
+ box.innerHTML=h;
+ const rd=()=>{EXs.t=$('#sxExT').value.trim();EXs.a=$('#sxExA').value.trim()};
+ $('#sxExT').oninput=rd;$('#sxExA').oninput=rd;
+ const msg=t=>{$('#sxExMsg').innerHTML=t};
+ const hb=box.querySelector('#sxExH');if(hb)hb.onclick=()=>{rd();if(!EXs.t){toast('اكتب عنوان الكتاب');return}try{const bk=exBook(text,EXs.t),cv=exCover(EXs.t,EXs.a),html=exHtml(bk,EXs.t,EXs.a,cv);const bl=new Blob([html],{type:'text/html'});exSave(bl,'book.html');msg('<small>بُني ملف HTML: '+nf(Math.round(bl.size/1024))+' ك.ب، '+nf(bk.length)+' فصلًا. إن لم يبدأ التنزيل في تطبيقك فاستخدم الاستوديو من متصفح الهاتف.</small>')}catch(e){msg('<small>تعذّر البناء: '+esc(e.message)+'</small>')}};
+ const eb=box.querySelector('#sxExE');if(eb)eb.onclick=async()=>{rd();if(!EXs.t){toast('اكتب عنوان الكتاب');return}try{const bk=exBook(text,EXs.t),cv=exCover(EXs.t,EXs.a),bl=exEpub(bk,EXs.t,EXs.a,cv);window.__sxLastEpub=bl;exSave(bl,'book.epub');msg('<small>بُني ملف EPUB: '+nf(Math.round(bl.size/1024))+' ك.ب، '+nf(bk.length)+' فصلًا. إن لم يبدأ التنزيل في تطبيقك فاستخدم الاستوديو من متصفح الهاتف.</small>')}catch(e){msg('<small>تعذّر البناء: '+esc(e.message)+'</small>')}}}
+let EXs={t:'',a:''};
+$('#sxExBtn').onclick=renderEx;
 
 $('#sxRun').onclick=run;
 $('#sxUndo').onclick=()=>{if(prev.length){$('#sxText').value=prev.pop();run()}};
@@ -1393,6 +1519,10 @@ $('#sxCopy').onclick=()=>{const t=$('#sxText').value;try{navigator.clipboard.wri
 $('#sxQ').addEventListener('input',e=>dict(e.target.value));
 $('#sxInfo').textContent='الاستوديو · '+Object.keys(DICT).length.toLocaleString('ar-EG')+' مدخلًا في القاموس · مرجع الذوق: رواياتك الإحدى عشرة ('+IDX.n.words.toLocaleString('ar-EG')+' كلمة) · الترخيص: CC BY-SA لبيانات القاموس (ويكاموس، ووردنت العربي).';
 {const st=document.querySelector('#tab-settings'),lc=document.querySelector('#sxLic');if(st&&lc){const c=lc.cloneNode(true);c.id='sxLic2';st.appendChild(c)}}
+/* one panel at a time: opening a tool clears the others */
+{const PN=[['sxAnBtn','sxAn'],['sxSpBtn','sxSp'],['sxChBtn','sxCh'],['sxLxBtn','sxLx'],['sxPpBtn','sxPp'],['sxEvBtn','sxEv'],['sxNmBtn','sxNm'],['sxQlBtn','sxQl'],['sxWzBtn','sxWz'],['sxFrBtn','sxFr'],['sxRlBtn','sxRl'],['sxExBtn','sxEx']];
+ PN.forEach(([b,p])=>{const bt=$('#'+b),f=bt.onclick;bt.onclick=function(e){PN.forEach(([b2,p2])=>{if(p2!==p)$('#'+p2).innerHTML=''});$('#sxOut').innerHTML='';return f.call(this,e)}});
+ $('#sxRun').addEventListener('click',()=>PN.forEach(([b2,p2])=>$('#'+p2).innerHTML=''))}
 // nav tab
 const nav=$('nav#tabs'),b=document.createElement('button');b.dataset.t='tab-studio';b.dataset.act='tab';b.dataset.arg='tab-studio';b.innerHTML='<span class="ic">✍️</span>الاستوديو';
 nav.insertBefore(b,nav.querySelector('[data-t="tab-settings"]'));
