@@ -1637,7 +1637,7 @@ const IDEA_ALIAS='b2e9d43b7f6f103b167ab5ef30d24588';    // formsubmit alias for 
 const IDEA_W3KEY='e96b4387-5700-4d7e-8c8c-4641eb95df1a';                            // web3forms access key, injected at build from STUDIO_W3KEY
 const IDEA_ENDPOINT=IDEA_PROVIDER==='web3forms'?'https://api.web3forms.com/submit':'https://formsubmit.co/ajax/'+IDEA_ALIAS;
 const IDEA_APP='ديوان الروائي';
-const IDEA_VER='1.12';
+const IDEA_VER='1.13';
 const IDEA_QK='sxIdeas_v1';
 function ideaQueue(){try{const a=JSON.parse(localStorage.getItem(IDEA_QK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function ideaStore(q){try{localStorage.setItem(IDEA_QK,JSON.stringify(q.slice(-50)));return true}catch(e){return false}}
@@ -1647,9 +1647,9 @@ async function ideaSend(it){
  try{
   let r;
   if(IDEA_PROVIDER==='web3forms'){
-   payload.access_key=IDEA_W3KEY;payload.subject='فكرة جديدة من '+IDEA_APP;payload.from_name=IDEA_APP;payload.botcheck='false';
-   const fd2=new FormData();Object.keys(payload).forEach(k=>fd2.append(k,payload[k]));
-   r=await fetch(IDEA_ENDPOINT,{method:'POST',body:fd2,signal:ctl.signal});
+   const body={access_key:IDEA_W3KEY,subject:'فكرة جديدة من '+IDEA_APP,from_name:IDEA_APP,app:IDEA_APP,version:IDEA_VER,
+    message:'التطبيق: '+IDEA_APP+'\nالإصدار: '+IDEA_VER+'\nالاسم: '+(it.name||'بدون اسم')+'\n\nالفكرة:\n'+it.text};
+   r=await fetch(IDEA_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
   }else{
    const fd=new FormData();Object.keys(payload).forEach(k=>fd.append(k,payload[k]));
    fd.append('_subject','فكرة جديدة من '+IDEA_APP);fd.append('_template','table');fd.append('_captcha','false');
