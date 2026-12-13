@@ -402,7 +402,7 @@ tips:[
 "اكتب في مزاجك السيئ أيضًا؛ فتلك النصوص تحمل صدقًا لا يصنعه المزاج الجيد.","اقرأ شيئًا قديمًا لكاتبٍ كبير قبل أن تكتب؛ فالنبرة تنتقل بالعدوى.","لا تنتظر الفكرة الكاملة؛ ابدأ بنصف فكرة ودع النص يكملها.","سجّل أحلامك صباحًا بثلاث كلمات؛ فالأحلام وقود الخيال الأول.",
 "تعلّم أن تنهي؛ فنصٌّ منتهٍ متواضع خيرٌ من تحفةٍ لم تُكتب.","احتفل بكل فصلٍ تنجزه؛ فالطقوس تصنع الكُتّاب كما تصنع الأبطال."
 ],
-novels:["وادي السراج","إثار والكتاب الذي غنّى","مملكة ما وراء الزمن","الورقة السوداء","أغنية الأثير","عهد الأبدية","قاتل الخلود","وصف الصمت","قلم وألم","كتاب ياسين","حكاية نوح والهدهد"],
+novels:["وادي السراج","إثار والكتاب الذي غنّى","مملكة ما وراء الزمن","من كتبنا؟","أغنية الأثير","عهد الأبدية","قاتل الخلود","وصف الصمت","قلم وألم","كتاب ياسين","حكاية نوح والهدهد"],
 platforms:[
 ["فيسبوك","https://www.facebook.com/seemoova"],["إنستجرام","https://www.instagram.com/seemoova/"],["تيك توك","https://www.tiktok.com/@seemoova2"],["يوتيوب","https://www.youtube.com/@seemoova-m2n"],["ديلي موشن","https://www.dailymotion.com/user/seemoova"],["بينترست","https://www.pinterest.com/seemoova/"],["تيليجرام","https://t.me/seemoova_novels"],["مكتبة السراج","https://seemoova-source.github.io/siraj-web/"]
 ],
@@ -601,7 +601,7 @@ function firstRunAsk(){
 /* ==== خريطة الشخصيات — عوالم الروايات ==== */
 const WORLDS=[
 {t:'وادي السراج',sub:'سيرة الدم والنور',d:'وادي الخيال الذي عرف العدل يومًا ثم فقده، فصارت سيرته دمًا ونورًا.',chars:[
-{n:'أركان',s:'🛡️',r:'فارس الوادي',d:'فارسٌ من أهل وادي السراج، يحمل ذاكرة الوادي وأيامه الأولى؛ حين ضلّ حمدي الطريق في «الورقة السوداء» كان أركان دليله في الدروب.',rel:['يظهر أيضًا في «الورقة السوداء»','ذاكرة الوادي الحيّة']},
+{n:'أركان',s:'🛡️',r:'فارس الوادي',d:'فارسٌ من أهل وادي السراج، يحمل ذاكرة الوادي وأيامه الأولى؛ حين ضلّ حمدي الطريق في «من كتبنا؟» كان أركان دليله في الدروب.',rel:['يظهر أيضًا في «من كتبنا؟»','ذاكرة الوادي الحيّة']},
 {n:'الوادي',s:'🏞️',r:'المكان',d:'وادٍ عرف العدل ثم فقده؛ ليس مجرّد أرض، بل شاهدٌ على ما كان وعلى ما يمكن أن يعود.',rel:['مسرح السيرة كلها']}]},
 {t:'إثار والكتاب الذي غنّى',sub:'مغامرة خيالية',d:'فتاة مصرية معاصرة تجد كتابًا يغنّي، فتنفتح لها أبواب المغامرة.',chars:[
 {n:'إثار',s:'🌸',r:'البطلة',d:'فتاة مصرية من زماننا، فضولها أكبر من خوفها؛ حين غنّى الكتاب لم تفرّ، بل أصغت.',rel:['صاحبة الكتاب']},
@@ -610,7 +610,7 @@ const WORLDS=[
 {n:'البطل',s:'⏳',r:'حامل السر',d:'قدرته تكلّفه من أنفاسه كلما استخدمها؛ قدرة تبدو عديمة النفع وهي مفتاح مصير الممالك الثلاث.',rel:['سرّه يغيّر العالم']},
 {n:'الخصم',s:'🌑',r:'مانع الوداع',d:'لا يُقهر بالقوة وحدها؛ كل ما يريده ألّا يقع وداعٌ آخر بعد الذي وقع له.',rel:['لا يُهزم بالسيف']},
 {n:'الممالك الثلاث',s:'👑',r:'العالم',d:'ثلاث ممالك يختلف جريان الزمن فيها؛ ما يمرّ في واحدة ساعةً يمرّ في الأخرى دهرًا.',rel:['زمن مختلف لكل مملكة']}]},
-{t:'الورقة السوداء',sub:'غموض ميتا-روائي',d:'رجل يستيقظ في وادي السراج الذي كُتب، فيسأل: مَن كتب مَن؟',chars:[
+{t:'من كتبنا؟',sub:'غموض ميتا-روائي',d:'رجل يستيقظ في وادي السراج الذي كُتب، فيسأل: مَن كتب مَن؟',chars:[
 {n:'حمدي',s:'🖋️',r:'البطل',d:'يستيقظ في وادي السراج — المكان الذي يعرفه من الورق — ليجد نفسه بين الذاكرة والهوية والكتابة.',rel:['التقى أركان في الوادي']},
 {n:'أركان',s:'🛡️',r:'الفارس الدليل',d:'فارس وادي السراج نفسه؛ هنا يصير دليل حمدي ورفيق سؤاله الكبير.',rel:['من عالم «وادي السراج»']}]},
 {t:'أغنية الأثير',sub:'رحلة العوالم',d:'رحلة رومانسية فانتازية عبر بوابات الأثير، بين ثمانية وعشرين عالمًا.',chars:[
@@ -704,8 +704,8 @@ const CH_Q=[
 {w:'مملكة ما وراء الزمن',q:'بمَ يدفع البطل ثمن قدرته؟',a:['من أنفاسه','من ذكرياته','من عمر أحبائه','من ظله'],c:0},
 {w:'مملكة ما وراء الزمن',q:'كم مملكة في عالم الرواية؟',a:['ثلاث ممالك','سبع ممالك','مملكة واحدة','عشر ممالك'],c:0},
 {w:'مملكة ما وراء الزمن',q:'ما الذي يميّز ممالك الرواية؟',a:['الزمن يجري في كلٍّ منها بسرعة مختلفة','كل مملكة تحت الماء','لا شمس تشرق فيها','سكانها لا يتكلمون'],c:0},
-{w:'الورقة السوداء',q:'أين يستيقظ حمدي في بداية الرواية؟',a:['في وادي السراج','في أركاديا','في رأس الريح','في القاهرة'],c:0},
-{w:'الورقة السوداء',q:'مَن الفارس الذي يلتقيه حمدي؟',a:['أركان','كاسبر','صابر','آدم'],c:0},
+{w:'من كتبنا؟',q:'أين يستيقظ حمدي في بداية الرواية؟',a:['في وادي السراج','في أركاديا','في رأس الريح','في القاهرة'],c:0},
+{w:'من كتبنا؟',q:'مَن الفارس الذي يلتقيه حمدي؟',a:['أركان','كاسبر','صابر','آدم'],c:0},
 {w:'إثار والكتاب الذي غنّى',q:'ماذا يفعل الكتاب الذي تجده إثار؟',a:['يغنّي','يطير','يتكلم بلغات','يتحول إلى مرآة'],c:0},
 {w:'إثار والكتاب الذي غنّى',q:'من أين إثار؟',a:['مصر المعاصرة','مملكة قديمة','أركاديا','عالم الأثير'],c:0},
 {w:'كتاب ياسين',q:'كم درجة من درجات الصمت في الكتاب؟',a:['عشر درجات','سبع درجات','ثلاث درجات','عشرون درجة'],c:0},
@@ -713,7 +713,7 @@ const CH_Q=[
 {w:'قلم وألم',q:'ما اسم الأخت في الرواية؟',a:['مريم','ليلى','نور','سارة'],c:0},
 {w:'قلم وألم',q:'أين تدور أحداث الرواية؟',a:['القاهرة','الإسكندرية','أركاديا','قرية رأس الريح'],c:0},
 {w:'وادي السراج',q:'ماذا عرف الوادي ثم فقده؟',a:['العدل','الذهب','المطر','الملوك'],c:0},
-{w:'وادي السراج',q:'مَن فارس الوادي الذي يظهر أيضًا في «الورقة السوداء»؟',a:['أركان','حمدي','زين','ترس'],c:0}
+{w:'وادي السراج',q:'مَن فارس الوادي الذي يظهر أيضًا في «من كتبنا؟»؟',a:['أركان','حمدي','زين','ترس'],c:0}
 ];
 let CH={mode:null,qs:[],i:0,score:0,streak:0,players:[],pi:0,per:5,results:[],locked:false};
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -950,6 +950,13 @@ try{initDiwan()}catch(e){document.title="ERR:"+e.message;}
 #tab-studio .sx-cv.on{border-color:var(--gold);box-shadow:0 0 0 2px #d4af3744}
 #tab-studio .sx-cv canvas{width:100%;height:auto;border-radius:8px;display:block}
 #tab-studio .sx-cv small{display:block;margin-top:4px}
+#sxIdeaOv{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px}
+#sxIdeaOv .bx{background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto}
+#sxIdeaOv h3{color:var(--gold2);font-family:'Aref Ruqaa',serif;margin:0 0 4px}
+#sxIdeaOv label{display:block;margin:10px 0 4px;font-size:.9rem;color:var(--ink-dim)}
+#sxIdeaOv textarea{min-height:110px;line-height:1.9;font-family:'Amiri',serif;font-size:1.05rem}
+#sxIdeaOv .msg{margin-top:10px;line-height:1.9;font-size:.92rem}
+#sxIdeaOv .msg.ok{color:#7bc98a}#sxIdeaOv .msg.bad{color:#d98b6a}
 </style>
 <section id="tab-studio" class="tabpane hidden">
   <div class="card">
@@ -974,6 +981,7 @@ try{initDiwan()}catch(e){document.title="ERR:"+e.message;}
       <button class="sx-btn g" id="sxCvBtn">🎨 قوالب الأغلفة</button>
       <button class="sx-btn g" id="sxRdBtn">📕 وضع القارئ الأول</button>
       <button class="sx-btn g" id="sxCopy">📋 نسخ</button>
+      <button class="sx-btn g" id="sxIdeaBtn">💡 اقترح فكرة</button>
     </div>
     <div id="sxSp"></div>
     <div id="sxCh"></div>
@@ -1621,6 +1629,98 @@ $('#sxInfo').textContent='الاستوديو · '+Object.keys(DICT).length.toLoc
 {const PN=[['sxAnBtn','sxAn'],['sxSpBtn','sxSp'],['sxChBtn','sxCh'],['sxLxBtn','sxLx'],['sxPpBtn','sxPp'],['sxEvBtn','sxEv'],['sxNmBtn','sxNm'],['sxQlBtn','sxQl'],['sxWzBtn','sxWz'],['sxFrBtn','sxFr'],['sxRlBtn','sxRl'],['sxExBtn','sxEx'],['sxCvBtn','sxCv'],['sxRdBtn','sxRd']];
  PN.forEach(([b,p])=>{const bt=$('#'+b),f=bt.onclick;bt.onclick=function(e){PN.forEach(([b2,p2])=>{if(p2!==p)$('#'+p2).innerHTML=''});$('#sxOut').innerHTML='';return f.call(this,e)}});
  $('#sxRun').addEventListener('click',()=>PN.forEach(([b2,p2])=>$('#'+p2).innerHTML=''))}
+
+/* ===== suggest an idea: works offline, queues, retries; only this needs the internet ===== */
+const IDEA_MAIL='tonto45610@gmail.com';
+const IDEA_PROVIDER='web3forms';                        // web3forms (access key injected at build) or formsubmit
+const IDEA_ALIAS='b2e9d43b7f6f103b167ab5ef30d24588';    // formsubmit alias for the address above
+const IDEA_W3KEY='e96b4387-5700-4d7e-8c8c-4641eb95df1a';                            // web3forms access key, injected at build from STUDIO_W3KEY
+const IDEA_ENDPOINT=IDEA_PROVIDER==='web3forms'?'https://api.web3forms.com/submit':'https://formsubmit.co/ajax/'+IDEA_ALIAS;
+const IDEA_APP='ديوان الروائي';
+const IDEA_VER='1.12';
+const IDEA_QK='sxIdeas_v1';
+function ideaQueue(){try{const a=JSON.parse(localStorage.getItem(IDEA_QK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function ideaStore(q){try{localStorage.setItem(IDEA_QK,JSON.stringify(q.slice(-50)));return true}catch(e){return false}}
+async function ideaSend(it){
+ const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
+ const payload={'الاسم':it.name||'بدون اسم','الفكرة':it.text,'التطبيق':IDEA_APP,'الإصدار':IDEA_VER};
+ try{
+  let r;
+  if(IDEA_PROVIDER==='web3forms'){
+   payload.access_key=IDEA_W3KEY;payload.subject='فكرة جديدة من '+IDEA_APP;payload.from_name=IDEA_APP;payload.botcheck='false';
+   const fd2=new FormData();Object.keys(payload).forEach(k=>fd2.append(k,payload[k]));
+   r=await fetch(IDEA_ENDPOINT,{method:'POST',body:fd2,signal:ctl.signal});
+  }else{
+   const fd=new FormData();Object.keys(payload).forEach(k=>fd.append(k,payload[k]));
+   fd.append('_subject','فكرة جديدة من '+IDEA_APP);fd.append('_template','table');fd.append('_captcha','false');
+   r=await fetch(IDEA_ENDPOINT,{method:'POST',headers:{'Accept':'application/json'},body:fd,signal:ctl.signal});
+  }
+  const j=await r.json().catch(()=>null);
+  return !!(j&&(j.success===true||String(j.success)==='true'));
+ }catch(e){return false}finally{clearTimeout(tm)}
+}
+let ideaBusy=false;
+async function ideaFlush(manual){
+ if(ideaBusy)return {sent:0,left:ideaQueue().length};
+ if(!navigator.onLine&&!manual)return {sent:0,left:ideaQueue().length};
+ const q=ideaQueue();if(!q.length)return {sent:0,left:0};
+ ideaBusy=true;let sent=0;const left=[];
+ for(const it of q){const ok=await ideaSend(it);if(ok)sent++;else left.push(it)}
+ ideaStore(left);ideaBusy=false;ideaBadge();
+ return {sent,left:left.length};
+}
+function ideaBadge(){
+ const q=ideaQueue();
+ const el=document.getElementById('sxIdeaPending');
+ if(el)el.textContent=q.length?('عندك '+q.length+' فكرة محفوظة مستنية الإرسال.'):'مفيش اقتراحات مستنية.';
+ const b=document.getElementById('sxIdeaNow');if(b)b.style.display=q.length?'':'none';
+}
+function ideaOpen(){if(document.getElementById('sxIdeaOv'))return;
+ const ov=document.createElement('div');ov.id='sxIdeaOv';
+ ov.innerHTML='<div class="bx"><h3>💡 اقترح فكرة</h3><small>فكرة أو ملاحظة على '+IDEA_APP+'. لو مفيش نت، الاقتراح بيتحفظ جوه التطبيق ويتبعت لوحده أول ما النت يرجع.</small>'
+  +'<label for="sxIdName">اسمك (اختياري)</label><input id="sxIdName" placeholder="اكتب اسمك أو سيبها فاضية">'
+  +'<label for="sxIdText">الفكرة</label><textarea id="sxIdText" placeholder="اكتب فكرتك هنا…"></textarea>'
+  +'<input type="text" id="sxIdHoney" style="display:none" tabindex="-1" autocomplete="off">'
+  +'<div class="row" style="margin-top:12px"><button class="btn btn-gold grow" id="sxIdSend">إرسال</button><button class="btn btn-ghost" id="sxIdClose">إغلاق</button></div>'
+  +'<div class="msg" id="sxIdMsg"></div><div class="msg" id="sxIdPending"></div></div>';
+ document.body.appendChild(ov);
+ const close=()=>ov.remove();
+ ov.addEventListener('click',e=>{if(e.target===ov)close()});
+ document.getElementById('sxIdClose').onclick=close;
+ ideaBadge();
+ document.getElementById('sxIdSend').onclick=async()=>{
+  const name=document.getElementById('sxIdName').value.trim();
+  const text=document.getElementById('sxIdText').value.trim();
+  const m=document.getElementById('sxIdMsg');
+  const mailto='mailto:'+IDEA_MAIL+'?subject='+encodeURIComponent('فكرة من '+IDEA_APP)+'&body='+encodeURIComponent(text+'\n\n— '+(name||'بدون اسم'));
+  if(!text){m.className='msg bad';m.textContent='اكتب الفكرة الأول.';return}
+  if(document.getElementById('sxIdHoney').value){m.className='msg ok';m.textContent='تم.';return}
+  const btn=document.getElementById('sxIdSend');btn.disabled=true;btn.textContent='بيتبعت…';m.className='msg';m.textContent='';
+  const q=ideaQueue();
+  if(!q.some(x=>x.text===text)){q.push({name,text,at:new Date().toISOString()});ideaStore(q)}
+  document.getElementById('sxIdText').value='';document.getElementById('sxIdName').value='';
+  let res={sent:0,left:ideaQueue().length};
+  if(navigator.onLine!==false)res=await ideaFlush(true);
+  if(res.sent>0&&res.left===0){m.className='msg ok';m.textContent='وصلت الفكرة. شكرًا لك.'}
+  else if(navigator.onLine===false){m.className='msg ok';m.innerHTML='الاقتراح اتحفظ في التطبيق، وهيتبعت لوحده أول ما النت يرجع.'}
+  else{m.className='msg ok';m.innerHTML='الاقتراح اتحفظ، وهيتبعت لوحده أول ما النت يرجع. ولو حبيت، <a href="'+mailto+'">ابعته على البريد مباشرة</a>.'}
+  btn.disabled=false;btn.textContent='إرسال';ideaBadge();
+ };
+ document.getElementById('sxIdText').focus();
+}
+$('#sxIdeaBtn').onclick=ideaOpen;
+{const st=document.querySelector('#tab-settings');
+ if(st&&!document.getElementById('sxIdeaCard')){
+  const c=document.createElement('div');c.className='card';c.id='sxIdeaCard';
+  c.innerHTML='<div class="divider">اقترح فكرة</div><p class="small" style="line-height:1.9">عندك فكرة أو ملاحظة على '+IDEA_APP+'؟ اكتبها وتوصل لصاحب التطبيق. باقي البرنامج كله شغال من غير نت، والاقتراح وحده هو اللي محتاج الشبكة، ولو مفيش نت بيتحفظ ويتبعت لما يرجع.</p><div class="row"><button class="btn btn-gold grow" id="sxIdeaBtn2">💡 اقترح فكرة</button></div><p class="small" id="sxIdeaPending"></p><div class="row"><button class="btn btn-ghost" id="sxIdeaNow" style="display:none">↻ جرّب إرسال المحفوظ الآن</button></div>';
+  st.appendChild(c);document.getElementById('sxIdeaBtn2').onclick=ideaOpen;
+  document.getElementById('sxIdeaNow').onclick=async()=>{const r=await ideaFlush(true);ideaBadge();if(r.sent)toast('اتبعت '+r.sent+' اقتراح')};
+ }
+}
+window.addEventListener('online',()=>setTimeout(()=>ideaFlush(),1500));
+setInterval(()=>{if(ideaQueue().length)ideaFlush()},60000);
+setTimeout(()=>{if(ideaQueue().length)ideaFlush()},3000);
+
 // nav tab
 const nav=$('nav#tabs'),b=document.createElement('button');b.dataset.t='tab-studio';b.dataset.act='tab';b.dataset.arg='tab-studio';b.innerHTML='<span class="ic">✍️</span>الاستوديو';
 nav.insertBefore(b,nav.querySelector('[data-t="tab-settings"]'));
